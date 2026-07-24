@@ -153,19 +153,6 @@
   }
   .hidden{ display:none !important; }
 
-  .tier-title{
-    font-family:'Playfair Display', serif;
-    font-weight:700;
-    color:var(--verde-700);
-    font-size:1.02rem;
-    margin:30px 0 14px;
-    padding-bottom:6px;
-    border-bottom:1.5px dashed var(--verde-200);
-  }
-  .tier-facil{ color:var(--verde-700); }
-  .tier-media{ color:var(--oro); }
-  .tier-dificil{ color:var(--rojo); }
-
   .question{
     padding:18px 0;
     border-bottom:1px solid #ece7d8;
@@ -287,6 +274,61 @@
   }
   .email-box b{ color:var(--verde-800); }
 
+  .detalle-title{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    color:var(--verde-800);
+    font-size:1.15rem;
+    margin:26px 0 14px;
+    padding-bottom:8px;
+    border-bottom:2px solid var(--verde-100);
+  }
+  .detalle-item{
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    border:1.5px solid;
+  }
+  .detalle-item.correcta{
+    background:var(--verde-100);
+    border-color:var(--verde-400);
+  }
+  .detalle-item.incorrecta{
+    background:#fbeaea;
+    border-color:#e0a7a7;
+  }
+  .detalle-head{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    font-weight:700;
+    font-size:0.94rem;
+    margin-bottom:6px;
+  }
+  .detalle-badge{
+    flex-shrink:0;
+    display:inline-block;
+    width:22px; height:22px;
+    line-height:22px;
+    text-align:center;
+    border-radius:50%;
+    color:#fff;
+    font-size:0.8rem;
+    font-weight:800;
+  }
+  .detalle-badge.ok{ background:var(--verde-600); }
+  .detalle-badge.no{ background:var(--rojo); }
+  .detalle-stem{ color:var(--tinta); }
+  .detalle-resp{
+    font-size:0.88rem;
+    margin-top:6px;
+    padding-left:30px;
+  }
+  .detalle-resp .lbl{ color:#6b7d73; }
+  .detalle-resp .val-ok{ color:var(--verde-700); font-weight:700; }
+  .detalle-resp .val-no{ color:var(--rojo); font-weight:700; }
+  .detalle-resp .val-correcta{ color:var(--verde-700); font-weight:700; }
+
   footer{
     text-align:center;
     font-size:0.78rem;
@@ -311,7 +353,7 @@
   <!-- REGISTRO -->
   <section id="pantalla-registro" class="card">
     <h2>Datos del estudiante</h2>
-    <p>Antes de comenzar, completá tus datos. El examen consta de <b>15 preguntas</b> de opción múltiple (5 fáciles, 7 de dificultad media y 3 difíciles), cada una con 5 alternativas y una única respuesta correcta. Al finalizar vas a ver tu puntaje y podrás descargar un PDF con el resultado.</p>
+    <p>Antes de comenzar, completá tus datos. El examen consta de <b>15 preguntas</b> de opción múltiple, cada una con 5 alternativas y una única respuesta correcta. Al finalizar vas a ver tu puntaje, el detalle de tus respuestas correctas e incorrectas, y podrás descargar un PDF con el resultado.</p>
 
     <label for="inp-nombre">Nombre completo</label>
     <input type="text" id="inp-nombre" placeholder="Ej.: María Fernanda López González" autocomplete="name">
@@ -364,6 +406,9 @@
     <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
       <button class="btn" id="btn-pdf" style="flex:1; min-width:200px;">Descargar PDF del resultado</button>
     </div>
+
+    <div class="detalle-title">Detalle de tus respuestas</div>
+    <div id="detalle-respuestas"></div>
   </section>
 
   <footer>Diplomado en Diabetología Clínica — Julio de 2026</footer>
@@ -371,49 +416,49 @@
 
 <script>
 const PREGUNTAS = [
-  { diff:"Fácil", src:"Unidad 7",
+  { src:"Unidad 7",
     stem:"¿Cuál es el rango de glucosa (en mg/dL) que define el «Tiempo en Rango» (TIR) según el consenso internacional de CGM adoptado por la ADA?",
     opts:["60–160 mg/dL","70–180 mg/dL","80–200 mg/dL","54–250 mg/dL","70–140 mg/dL"], correct:1 },
-  { diff:"Fácil", src:"Unidad 4",
+  { src:"Unidad 4",
     stem:"¿Cuál es el patrón lipídico típico de la dislipidemia diabética?",
     opts:["LDL muy elevado con HDL normal y triglicéridos normales","Colesterol total bajo con HDL elevado","Triglicéridos elevados, HDL bajo y partículas LDL pequeñas y densas","LDL bajo con triglicéridos normales","HDL elevado con triglicéridos elevados"], correct:2 },
-  { diff:"Fácil", src:"Complicaciones microangiopáticas — Anexo pie",
+  { src:"Complicaciones microangiopáticas — Anexo pie",
     stem:"¿Cuál es la prueba clásica para evaluar la sensibilidad protectora del pie en el paciente diabético?",
     opts:["Reflejo aquiliano únicamente","Índice tobillo-brazo","Monofilamento de 10 g","Ecografía Doppler","Electromiografía"], correct:2 },
-  { diff:"Fácil", src:"Unidad 6",
+  { src:"Unidad 6",
     stem:"Según la clasificación actual, ¿qué define la hipoglucemia de nivel 2?",
     opts:["Glucemia <70 y ≥54 mg/dL","Glucemia <54 mg/dL","Alteración que requiere ayuda de terceros, independientemente del valor","Glucemia <70 mg/dL con síntomas","Glucemia <100 mg/dL en ayunas"], correct:1 },
-  { diff:"Fácil", src:"Unidad 7",
+  { src:"Unidad 7",
     stem:"La regla «15-15» para tratar la hipoglucemia en un paciente consciente consiste en:",
     opts:["Administrar 15 UI de insulina y reevaluar en 15 minutos","Administrar 15 g de glucosa oral, reevaluar a los 15 minutos y repetir si persiste","Esperar 15 minutos antes de medir la glucemia","Administrar glucagón y reevaluar a los 15 minutos","Ayunar 15 minutos y luego comer"], correct:1 },
-  { diff:"Media", src:"Unidad 7",
+  { src:"Unidad 7",
     stem:"Al interpretar un reporte de AGP, ¿cuál es el orden correcto de lectura recomendado?",
     opts:["Primero el TIR (eficacia), luego el TBR (seguridad)","Primero el CV, luego el TAR","Primero el TBR (seguridad), luego el TIR (eficacia)","Solo se debe mirar la HbA1c estimada","El orden no importa si el CV es normal"], correct:2 },
-  { diff:"Media", src:"Unidad 6",
+  { src:"Unidad 6",
     stem:"¿Cuál es la prueba diagnóstica preferida para la diabetes pos-trasplante (PTDM) en las primeras semanas tras el trasplante?",
     opts:["HbA1c aislada","Glucemia capilar en ayunas","Sobrecarga oral de glucosa (OGTT), idealmente entre las 10 y 13 semanas","Péptido C basal","Fructosamina"], correct:2 },
-  { diff:"Media", src:"Complicaciones microangiopáticas — Anexo pie",
+  { src:"Complicaciones microangiopáticas — Anexo pie",
     stem:"Según la clasificación de riesgo IWGDF, ¿qué caracteriza a la categoría 2?",
     opts:["Sin neuropatía ni enfermedad arterial periférica","Neuropatía periférica aislada, sin EAP ni deformidad","Neuropatía periférica + EAP y/o deformidad del pie","Antecedente de úlcera o amputación previa","Enfermedad renal en diálisis sin neuropatía"], correct:2 },
-  { diff:"Media", src:"Unidad 4",
+  { src:"Unidad 4",
     stem:"Una paciente diabética consulta por cansancio intenso, náuseas y disnea leve, sin dolor torácico opresivo. ¿Cuál es la conducta correcta?",
     opts:["Descartar síndrome coronario agudo por ausencia de dolor torácico típico","No solicitar estudios si los signos vitales son normales","Considerar isquemia miocárdica silente/atípica y solicitar estudios inmediatos (ECG, biomarcadores)","Indicar únicamente antiemético y control ambulatorio","Atribuir los síntomas a ansiedad sin más evaluación"], correct:2 },
-  { diff:"Media", src:"Complicaciones microangiopáticas — Anexo pie",
+  { src:"Complicaciones microangiopáticas — Anexo pie",
     stem:"Ante una úlcera plantar neuropática de antepié, sin infección ni isquemia significativa, ¿cuál es la primera línea de tratamiento según IWGDF 2023?",
     opts:["Antibiótico oral empírico","Reposo relativo sin dispositivo específico","Descarga con dispositivo no removible por debajo de la rodilla","Amputación menor preventiva","Calzado convencional con plantilla blanda"], correct:2 },
-  { diff:"Media", src:"Unidad 6",
+  { src:"Unidad 6",
     stem:"En una persona mayor frágil con diabetes, polifarmacia y antecedente de hipoglucemias, ¿cuál es la estrategia generalmente más adecuada?",
     opts:["Intensificar el tratamiento para alcanzar HbA1c <7% cueste lo que cueste","Simplificar y desintensificar el tratamiento priorizando la seguridad","Suspender todo tratamiento farmacológico","Aumentar la frecuencia de sulfonilureas","Ignorar la fragilidad si la HbA1c está elevada"], correct:1 },
-  { diff:"Media", src:"Unidad 7",
+  { src:"Unidad 7",
     stem:"Una paciente con CGM muestra en su AGP de 14 días: TIR 68%, TBR<70 8% (concentrado 2–4 a. m.), TAR 24%, CV 39%, sin hipoglucemia grave ni síntomas de alarma. Según el semáforo de decisiones, ¿qué color corresponde y qué acción es la más apropiada?",
     opts:["Verde; mantener el plan sin cambios","Rojo; indicar urgencias de inmediato","Amarillo; ajustar el tratamiento (reducir basal nocturna), reforzar educación y recontrolar en 1–2 semanas","Rojo; consulta presencial en 24 horas obligatoria","Verde; solo reforzar educación sin ajuste farmacológico"], correct:2 },
-  { diff:"Difícil", src:"Unidad 6",
+  { src:"Unidad 6",
     stem:"Con respecto a los subtipos de MODY, ¿cuál de las siguientes afirmaciones es correcta?",
     opts:["La diabetes GCK generalmente requiere insulina de por vida","HNF1B-diabetes responde mejor a sulfonilureas que la DM2 habitual","HNF1A/HNF4A-diabetes suele responder mejor a sulfonilureas que la DM2 habitual, mientras que la GCK-hiperglucemia generalmente no requiere tratamiento farmacológico crónico fuera del embarazo","Todos los subtipos de MODY requieren el mismo abordaje terapéutico que la DM1","El diagnóstico de MODY se basa exclusivamente en la edad de inicio, sin necesidad de estudio genético"], correct:2 },
-  { diff:"Difícil", src:"Complicaciones microangiopáticas — Anexo pie",
+  { src:"Complicaciones microangiopáticas — Anexo pie",
     stem:"Un paciente diabético de larga evolución con enfermedad renal presenta un índice tobillo-brazo (ITB) de 1,35. ¿Cuál es la interpretación correcta?",
     opts:["Descarta enfermedad arterial periférica de forma concluyente","Es normal y no requiere ninguna evaluación adicional","Sugiere arterias no compresibles y no descarta EAP; se debe solicitar presión o índice dedo-brazo","Indica isquemia crítica y amerita derivación vascular urgente inmediata","Confirma buena perfusión distal sin necesidad de más pruebas"], correct:2 },
-  { diff:"Difícil", src:"Unidad 4",
+  { src:"Unidad 4",
     stem:"Paciente de 67 años, DM2 de 18 años, HTA, obesidad abdominal, ERC G3a, LDL 128 mg/dL, HDL 36 mg/dL, TG 310 mg/dL, HbA1c 8,2%, albuminuria moderadamente aumentada, disnea de esfuerzo y molestia epigástrica al caminar. ¿Cuál es el planteamiento terapéutico más integral y respaldado por la evidencia?",
     opts:["Iniciar únicamente estatina de alta intensidad y reevaluar en 6 meses","Priorizar solo el control estricto de HbA1c antes de evaluar el resto de los problemas","Evaluar isquemia silente, iniciar estatina de alta intensidad, optimizar antihipertensivo con protección cardiorrenal, considerar iSGLT2 y valorar tratamiento de la albuminuria, dada la superposición de riesgo cardiovascular, renal y metabólico","Diferir tratamiento hipolipemiante hasta confirmar isquemia coronaria por angiografía","Indicar betabloqueante como única intervención por la disnea de esfuerzo"], correct:2 },
 ];
@@ -423,26 +468,11 @@ const respuestas = new Array(PREGUNTAS.length).fill(null);
 let alumno = { nombre:"", ci:"" };
 let finalScore = 0;
 
-function tierClass(d){
-  if(d==="Fácil") return "tier-facil";
-  if(d==="Media") return "tier-media";
-  return "tier-dificil";
-}
-
 function renderPreguntas(){
   const cont = document.getElementById("contenedor-preguntas");
   cont.innerHTML = "";
-  let lastTier = null;
-  const tierLabels = {"Fácil":"Preguntas 1–5 · Dificultad fácil","Media":"Preguntas 6–12 · Dificultad media","Difícil":"Preguntas 13–15 · Dificultad difícil"};
 
   PREGUNTAS.forEach((q, qi) => {
-    if(q.diff !== lastTier){
-      const h = document.createElement("div");
-      h.className = "tier-title " + tierClass(q.diff);
-      h.textContent = tierLabels[q.diff];
-      cont.appendChild(h);
-      lastTier = q.diff;
-    }
     const qdiv = document.createElement("div");
     qdiv.className = "question";
     const stem = document.createElement("div");
@@ -473,6 +503,33 @@ function actualizarBarra(){
   const pct = Math.round((respondidas / PREGUNTAS.length) * 100);
   document.getElementById("barra-fill").style.width = pct + "%";
   document.getElementById("barra-txt").textContent = `${respondidas} / ${PREGUNTAS.length} respondidas`;
+}
+
+function buildDetalle(){
+  const cont = document.getElementById("detalle-respuestas");
+  cont.innerHTML = "";
+  PREGUNTAS.forEach((q, qi) => {
+    const dada = respuestas[qi];
+    const esCorrecta = dada === q.correct;
+    const item = document.createElement("div");
+    item.className = "detalle-item " + (esCorrecta ? "correcta" : "incorrecta");
+
+    const head = document.createElement("div");
+    head.className = "detalle-head";
+    head.innerHTML = `<span class="detalle-badge ${esCorrecta ? "ok" : "no"}">${esCorrecta ? "✓" : "✗"}</span><span class="detalle-stem">${qi+1}. ${q.stem}</span>`;
+    item.appendChild(head);
+
+    const resp = document.createElement("div");
+    resp.className = "detalle-resp";
+    let html = `<span class="lbl">Tu respuesta:</span> <span class="${esCorrecta ? "val-ok" : "val-no"}">${LETRAS[dada]}) ${q.opts[dada]}</span>`;
+    if(!esCorrecta){
+      html += `<br><span class="lbl">Respuesta correcta:</span> <span class="val-correcta">${LETRAS[q.correct]}) ${q.opts[q.correct]}</span>`;
+    }
+    resp.innerHTML = html;
+    item.appendChild(resp);
+
+    cont.appendChild(item);
+  });
 }
 
 document.getElementById("btn-comenzar").addEventListener("click", () => {
@@ -515,6 +572,7 @@ document.getElementById("btn-finalizar").addEventListener("click", () => {
   document.getElementById("res-correctas").textContent = `${score} / ${PREGUNTAS.length}`;
   document.getElementById("res-porcentaje").textContent = pct + "%";
   document.getElementById("res-fecha").textContent = new Date().toLocaleString("es-PY", { dateStyle:"long", timeStyle:"short" });
+  buildDetalle();
 
   document.getElementById("pantalla-examen").classList.add("hidden");
   document.getElementById("pantalla-resultado").classList.remove("hidden");
@@ -587,10 +645,94 @@ document.getElementById("btn-pdf").addEventListener("click", () => {
   const msg = doc.splitTextToSize("Enviá este PDF por correo electrónico a rauldesvars@unc.edu.py para que tu resultado quede registrado en el diplomado.", pageW-130);
   doc.text(msg, pageW/2, y+28, { align:"center" });
 
-  doc.setFont("helvetica","normal");
-  doc.setFontSize(8.5);
-  doc.setTextColor(140,150,140);
-  doc.text("Diplomado en Diabetología Clínica — Julio de 2026", pageW/2, 800, { align:"center" });
+  const pageH = doc.internal.pageSize.getHeight();
+  const marginBottom = 60;
+  const leftX = 55;
+  const rightX = pageW - 55;
+  const textW = pageW - 110;
+
+  function footerNota(){
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(140,150,140);
+    doc.text("Diplomado en Diabetología Clínica — Julio de 2026", pageW/2, pageH-30, { align:"center" });
+  }
+
+  function nuevaPagina(){
+    footerNota();
+    doc.addPage();
+    y = 60;
+    doc.setFillColor(18,54,38);
+    doc.rect(0,0,pageW,54,"F");
+    doc.setFont("times","bold");
+    doc.setFontSize(13);
+    doc.setTextColor(255,255,255);
+    doc.text("Detalle de respuestas", pageW/2, 34, { align:"center" });
+    y = 80;
+  }
+
+  // ---- Detalle de respuestas (nueva sección) ----
+  footerNota();
+  doc.addPage();
+  doc.setFillColor(18,54,38);
+  doc.rect(0,0,pageW,64,"F");
+  doc.setFont("times","bold");
+  doc.setFontSize(16);
+  doc.setTextColor(255,255,255);
+  doc.text("Detalle de respuestas", pageW/2, 40, { align:"center" });
+  y = 92;
+
+  PREGUNTAS.forEach((q, qi) => {
+    const dada = respuestas[qi];
+    const esCorrecta = dada === q.correct;
+
+    const stemLines = doc.setFont("helvetica","bold").setFontSize(10.5).splitTextToSize(`${qi+1}. ${q.stem}`, textW - 24);
+    const tuLines = doc.setFont("helvetica","normal").setFontSize(9.5).splitTextToSize(`Tu respuesta: ${LETRAS[dada]}) ${q.opts[dada]}`, textW - 24);
+    const correctaLines = esCorrecta ? [] : doc.splitTextToSize(`Respuesta correcta: ${LETRAS[q.correct]}) ${q.opts[q.correct]}`, textW - 24);
+
+    const blockH = 22 + stemLines.length*13 + tuLines.length*12 + correctaLines.length*12 + 14;
+
+    if(y + blockH > pageH - marginBottom){
+      nuevaPagina();
+    }
+
+    const boxY = y;
+    if(esCorrecta){ doc.setFillColor(216,243,220); doc.setDrawColor(116,198,157); }
+    else { doc.setFillColor(251,234,234); doc.setDrawColor(224,167,167); }
+    doc.setLineWidth(0.8);
+    doc.roundedRect(leftX, boxY, textW, blockH, 8, 8, "FD");
+
+    let ty = boxY + 18;
+    // badge
+    doc.setFillColor(esCorrecta ? 64 : 154, esCorrecta ? 145 : 59, esCorrecta ? 108 : 59);
+    doc.circle(leftX+16, ty-4, 8, "F");
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(9);
+    doc.setTextColor(255,255,255);
+    doc.text(esCorrecta ? "OK" : "X", leftX+16, ty-1, { align:"center" });
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(31,42,36);
+    doc.text(stemLines, leftX+32, ty);
+    ty += stemLines.length*13 + 4;
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(esCorrecta ? 45 : 154, esCorrecta ? 106 : 59, esCorrecta ? 79 : 59);
+    doc.text(tuLines, leftX+32, ty);
+    ty += tuLines.length*12 + 2;
+
+    if(!esCorrecta){
+      doc.setTextColor(45,106,79);
+      doc.text(correctaLines, leftX+32, ty);
+      ty += correctaLines.length*12;
+    }
+
+    y = boxY + blockH + 10;
+  });
+
+  footerNota();
 
   const nombreArchivo = "Resultado_" + alumno.nombre.replace(/\s+/g,"_") + ".pdf";
   doc.save(nombreArchivo);
